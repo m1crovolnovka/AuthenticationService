@@ -2,6 +2,7 @@ package denis.authenticationservice.service;
 
 import denis.authenticationservice.dto.TokenResponse;
 
+
 public interface AuthService {
 
     TokenResponse login(String login, String rawPassword);

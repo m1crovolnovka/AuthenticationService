@@ -36,7 +36,7 @@ public class JwtService {
                 .claims(claims)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expirationTime))
-                .signWith(getSigningKey())
+                .signWith(getSigningKey(), Jwts.SIG.HS384)
                 .compact();
     }
 

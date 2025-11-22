@@ -20,9 +20,9 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final JwtService jwtService;
 
-    public AuthServiceImpl(UserRepository userRepository, JwtService jwtService) {
-        this.userRepository = userRepository;
+    public AuthServiceImpl(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
