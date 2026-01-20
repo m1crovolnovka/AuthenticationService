@@ -1,4 +1,4 @@
-package denis.authenticationservice.service.Impl;
+package denis.authenticationservice.service.impl;
 
 import denis.authenticationservice.dto.TokenResponse;
 import denis.authenticationservice.entity.Role;
@@ -8,6 +8,7 @@ import denis.authenticationservice.exception.UserAlreadyExistsException;
 import denis.authenticationservice.repository.UserRepository;
 import denis.authenticationservice.service.AuthService;
 import io.jsonwebtoken.Claims;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,16 +18,17 @@ import java.util.UUID;
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthServiceImpl(JwtService jwtService, UserRepository userRepository) {
+    public AuthServiceImpl(JwtService jwtService, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
-    public void registerUser(String login, String password) {
+    public UUID registerUser(String login, String password) {
         if (userRepository.findByLogin(login).isPresent()) {
             throw new UserAlreadyExistsException(login);
         }
@@ -34,7 +36,8 @@ public class AuthServiceImpl implements AuthService {
         user.setLogin(login);
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(Role.USER);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        return savedUser.getId();
     }
 
     @Override
@@ -76,5 +79,10 @@ public class AuthServiceImpl implements AuthService {
                 jwtService.generateAccessToken(user),
                 jwtService.generateRefreshToken(user)
         );
+    }
+
+    @Transactional
+    public void rollbackRegistration(UUID userId) {
+            userRepository.deleteById(userId);
     }
 }

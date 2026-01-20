@@ -6,6 +6,7 @@ RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
+ENV SPRING_PROFILES_ACTIVE=docker
 EXPOSE 8081
 COPY --from=builder /app/target/*.jar authentication-service.jar
 ENTRYPOINT ["java", "-jar", "authentication-service.jar"]

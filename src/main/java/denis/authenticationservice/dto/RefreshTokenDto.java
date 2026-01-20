@@ -1,4 +1,9 @@
 package denis.authenticationservice.dto;
 
-public record RefreshTokenDto(String refreshToken) {
+import jakarta.validation.constraints.NotBlank;
+
+public record RefreshTokenDto(
+        @NotBlank(message = "Токен не может быть пустым.")
+        String refreshToken
+) {
 }
