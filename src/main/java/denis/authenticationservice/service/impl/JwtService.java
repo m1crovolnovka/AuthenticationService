@@ -1,4 +1,4 @@
-package denis.authenticationservice.service.Impl;
+package denis.authenticationservice.service.impl;
 
 import denis.authenticationservice.entity.User;
 import io.jsonwebtoken.Claims;
